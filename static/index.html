@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KYC Document Extractor</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#6366f1"/>
+          <path d="M7 10h14M7 14h10M7 18h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="21" cy="18" r="4" fill="#22d3ee" stroke="#6366f1" stroke-width="1.5"/>
+          <path d="M19.5 18l1 1 2-2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>KYC Extractor</span>
+      </div>
+      <span class="badge">Powered by Gemini &amp; Ollama</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>AI Document Extractor</h1>
+      <p>Upload a <strong>Belgian ID</strong>, <strong>Driver's License</strong>, or <strong>Passport</strong> and get structured fields with confidence scores in seconds.</p>
+    </section>
+
+    <div class="workspace">
+      <!-- Upload Panel -->
+      <div class="panel upload-panel">
+        <div id="dropzone" class="dropzone">
+          <div class="dz-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="12" fill="#f0f0ff"/>
+              <path d="M24 14v14M17 21l7-7 7 7" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 34h22" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="dz-title">Drop your document here</p>
+          <p class="dz-sub">or <label class="file-link" for="fileInput">browse files</label></p>
+          <p class="dz-formats">JPEG · PNG · WebP &nbsp;·&nbsp; Max 10 MB</p>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+
+        <div id="previewArea" class="preview-area hidden">
+          <img id="previewImg" src="" alt="Document preview" />
+          <div class="preview-meta">
+            <span id="previewName" class="file-name"></span>
+            <button id="clearBtn" class="btn-ghost" title="Remove">✕</button>
+          </div>
+        </div>
+
+        <button id="extractBtn" class="btn-primary" disabled>
+          <span id="btnLabel">Extract Fields</span>
+          <span id="btnSpinner" class="spinner hidden"></span>
+        </button>
+
+        <div class="doc-types">
+          <span>Supports:</span>
+          <span class="chip">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="2" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="4.5" width="2.5" height="3" rx=".4" stroke="currentColor" stroke-width="1"/><path d="M7 5h3M7 7h2" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            Belgian eID
+          </span>
+          <span class="chip">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="3.5" width="11" height="7" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="3.5" cy="9" r="1" stroke="currentColor" stroke-width="1"/><circle cx="9.5" cy="9" r="1" stroke="currentColor" stroke-width="1"/><path d="M1 6h11" stroke="currentColor" stroke-width="1"/></svg>
+            Driver's License
+          </span>
+          <span class="chip">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="2" y="1" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 4h5M4 6.5h3M4 9h4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            Passport
+          </span>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="panel results-panel">
+        <div id="emptyState" class="empty-state">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#f8f8ff"/>
+            <rect x="16" y="12" width="32" height="40" rx="4" stroke="#c7c7f5" stroke-width="2"/>
+            <path d="M22 22h20M22 30h16M22 38h10" stroke="#c7c7f5" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <p>Upload a document to see extracted fields</p>
+        </div>
+
+        <div id="resultsContent" class="hidden">
+          <div class="results-header">
+            <div>
+              <div id="docTypeLabel" class="doc-type-badge"></div>
+              <div class="quality-row">
+                <span>Image quality:</span>
+                <div class="quality-bar-wrap">
+                  <div id="qualityBar" class="quality-bar"></div>
+                </div>
+                <span id="qualityScore" class="quality-val"></span>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button id="copyBtn" class="btn-ghost icon-btn" title="Copy JSON">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                Copy JSON
+              </button>
+            </div>
+          </div>
+
+          <div id="warningsBanner" class="warnings-banner hidden"></div>
+
+          <div id="fieldsGrid" class="fields-grid"></div>
+
+          <div id="mrzSection" class="mrz-section hidden">
+            <h3 class="section-title">Machine Readable Zone (MRZ)</h3>
+            <div id="mrzLines" class="mrz-lines"></div>
+          </div>
+
+          <details class="raw-json-details">
+            <summary>Raw JSON</summary>
+            <pre id="rawJson" class="raw-json"></pre>
+          </details>
+
+          <div id="metaRow" class="meta-row"></div>
+        </div>
+
+        <div id="errorState" class="error-state hidden">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" stroke="#f87171" stroke-width="2"/>
+            <path d="M20 12v10M20 28h.01" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p id="errorMsg"></p>
+          <button class="btn-ghost" onclick="resetUI()">Try again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Panel -->
+    <div id="historySection" class="history-section hidden">
+      <div class="history-header">
+        <span class="section-title">Recent Extractions</span>
+        <button id="clearHistoryBtn" class="btn-ghost">Clear</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
